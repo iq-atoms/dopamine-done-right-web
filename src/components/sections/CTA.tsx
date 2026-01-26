@@ -3,12 +3,13 @@ import { Zap, ArrowRight, Bell } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 
+/** 🔥 Zapier Webhook URL (hardcoded, hidden from UI) */
+const ZAPIER_WEBHOOK_URL = "https://hooks.zapier.com/hooks/catch/26195196/uqldatx/";
+
 const CTA = () => {
   const [email, setEmail] = useState("");
-  const [webhookUrl, setWebhookUrl] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [showWebhookInput, setShowWebhookInput] = useState(false);
   const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -23,27 +24,16 @@ const CTA = () => {
       return;
     }
 
-    if (!webhookUrl) {
-      setShowWebhookInput(true);
-      toast({
-        title: "Webhook URL Required",
-        description: "Please enter your Zapier webhook URL to save emails",
-        variant: "destructive",
-      });
-      return;
-    }
-
     setIsLoading(true);
 
     try {
-      await fetch(webhookUrl, {
+      await fetch(ZAPIER_WEBHOOK_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        mode: "no-cors",
         body: JSON.stringify({
-          email,
+          email: email,
           timestamp: new Date().toISOString(),
           source: "DOPS Landing Page",
         }),
@@ -119,16 +109,6 @@ const CTA = () => {
                       <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                     </Button>
                   </div>
-                  {showWebhookInput && (
-                    <input
-                      type="url"
-                      placeholder="Enter your Zapier webhook URL"
-                      value={webhookUrl}
-                      onChange={(e) => setWebhookUrl(e.target.value)}
-                      style={{ minHeight: '48px' }}
-                      className="w-full px-6 py-3 rounded-xl bg-secondary/50 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all text-sm"
-                    />
-                  )}
                 </form>
 
                 {/* Trust badges */}

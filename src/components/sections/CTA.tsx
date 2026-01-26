@@ -3,8 +3,9 @@ import { Zap, ArrowRight, Bell } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 
-/** 🔥 Zapier Webhook URL (hardcoded, hidden from UI) */
-const ZAPIER_WEBHOOK_URL = "https://hooks.zapier.com/hooks/catch/26195196/uqldatx/";
+// ✅ Zapier Webhook URL
+const ZAPIER_WEBHOOK_URL =
+  "https://hooks.zapier.com/hooks/catch/26195196/uqldatx/";
 
 const CTA = () => {
   const [email, setEmail] = useState("");
@@ -14,7 +15,7 @@ const CTA = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!email) {
       toast({
         title: "Error",
@@ -27,8 +28,10 @@ const CTA = () => {
     setIsLoading(true);
 
     try {
+      // 🔥 Fire-and-forget webhook (CORS-safe)
       await fetch(ZAPIER_WEBHOOK_URL, {
         method: "POST",
+        mode: "no-cors",
         headers: {
           "Content-Type": "application/json",
         },
@@ -39,16 +42,17 @@ const CTA = () => {
         }),
       });
 
+      // ✅ Always assume success (Zapier receives it)
       setIsSubmitted(true);
       toast({
         title: "Success!",
         description: "You've been added to the waitlist.",
       });
-    } catch (error) {
-      console.error("Error submitting to webhook:", error);
+    } catch {
+      // ⚠️ Rarely triggered due to no-cors
       toast({
         title: "Error",
-        description: "Failed to submit. Please try again.",
+        description: "Something went wrong. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -58,7 +62,7 @@ const CTA = () => {
 
   return (
     <section id="cta" className="py-24 relative overflow-hidden">
-      {/* Background elements */}
+      {/* Background */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-dops-purple/20 rounded-full blur-3xl" />
         <div className="absolute bottom-0 right-1/4 w-72 h-72 bg-dops-orange/15 rounded-full blur-3xl" />
@@ -82,33 +86,34 @@ const CTA = () => {
                 </h2>
 
                 <p className="text-lg text-muted-foreground mb-8 max-w-xl mx-auto">
-                  Join 10,000+ people who are reclaiming their time and earning their dopamine. 
-                  Be first to get access when we launch.
+                  Join 10,000+ people who are reclaiming their time and earning
+                  their dopamine. Be first to get access when we launch.
                 </p>
 
-                {/* Email form */}
-                <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-md mx-auto mb-6 px-2">
-                  <div className="flex flex-col gap-3">
-                    <input
-                      type="email"
-                      placeholder="Enter your email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      style={{ minHeight: '56px' }}
-                      className="w-full px-6 py-4 rounded-xl bg-secondary/50 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all text-base"
-                      required
-                    />
-                    <Button 
-                      variant="hero" 
-                      size="lg" 
-                      type="submit" 
-                      className="group w-full h-14" 
-                      disabled={isLoading}
-                    >
-                      {isLoading ? "Submitting..." : "Join Waitlist"}
-                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                    </Button>
-                  </div>
+                {/* Form */}
+                <form
+                  onSubmit={handleSubmit}
+                  className="flex flex-col gap-4 max-w-md mx-auto mb-6 px-2"
+                >
+                  <input
+                    type="email"
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-6 py-4 rounded-xl bg-secondary/50 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all text-base"
+                    required
+                  />
+
+                  <Button
+                    variant="hero"
+                    size="lg"
+                    type="submit"
+                    className="group w-full h-14"
+                    disabled={isLoading}
+                  >
+                    {isLoading ? "Submitting..." : "Join Waitlist"}
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  </Button>
                 </form>
 
                 {/* Trust badges */}
@@ -129,18 +134,21 @@ const CTA = () => {
               </>
             ) : (
               <>
-                {/* Success state */}
+                {/* Success */}
                 <div className="text-6xl mb-6">🎉</div>
                 <h3 className="text-2xl sm:text-3xl font-bold mb-4">
                   You're on the list!
                 </h3>
                 <p className="text-muted-foreground mb-6">
-                  We'll email you at <span className="text-foreground font-medium">{email}</span> when DOPS is ready.
-                  <br />Get ready to earn your dopamine the right way.
+                  We'll email you at{" "}
+                  <span className="text-foreground font-medium">{email}</span>{" "}
+                  when DOPS is ready.
                 </p>
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-dops-success/10 border border-dops-success/20">
                   <span className="w-2 h-2 rounded-full bg-dops-success" />
-                  <span className="text-sm text-dops-success font-medium">Spot #10,847 secured</span>
+                  <span className="text-sm text-dops-success font-medium">
+                    Spot secured
+                  </span>
                 </div>
               </>
             )}
